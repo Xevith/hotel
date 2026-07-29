@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Pritom - HMS Dashboard & Conference Management</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #printableReceipt, #printableReceipt * {
+                visibility: visible;
+            }
+            #printableReceipt {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                margin: 0;
+                padding: 15px;
+                background: white !important;
+                box-shadow: none !important;
+                border: none !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 font-sans text-slate-900">
+
+    <div class="flex h-screen overflow-hidden">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="w-64 bg-[#0f2a4a] text-slate-300 hidden md:flex flex-col justify-between">
+            <div>
+                <div class="p-6 flex items-center space-x-3 border-b border-blue-900/50">
+                    <i class="fa-solid fa-hotel text-2xl text-blue-400"></i>
+                    <span class="text-xl font-bold tracking-wider text-white">Hotel Pritom</span>
+                </div>
+                <nav class="p-4 space-y-1">
+                    <a href="#" onclick="switchTab('dashboard')" id="nav-dashboard" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-700 text-white font-medium transition"><i class="fa-solid fa-chart-pie w-5"></i><span>Dashboard</span></a>
+                    <a href="#" onclick="switchTab('checkin')" id="nav-checkin" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-900 hover:text-white transition"><i class="fa-solid fa-user-plus w-5"></i><span>New Check-In</span></a>
+                    <a href="#" onclick="switchTab('conference')" id="nav-conference" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-900 hover:text-white transition"><i class="fa-solid fa-handshake-angle w-5"></i><span>New Conference</span></a>
+                    <a href="#" onclick="switchTab('records')" id="nav-records" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-900 hover:text-white transition"><i class="fa-solid fa-table-list w-5"></i><span>Active Ledger</span></a>
+                    <a href="#" onclick="switchTab('history')" id="nav-history" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-900 hover:text-white transition"><i class="fa-solid fa-clock-rotate-left w-5"></i><span>Full Guest & Event History</span></a>
+                </nav>
+            </div>
+            <div class="p-4 border-t border-blue-900/50 text-sm text-slate-400">
+                <p>Location: <span class="text-white font-medium">Borobazar, Kushtia</span></p>
+                <p class="text-xs mt-1 text-emerald-400">Rooms: 31 | Conference Active</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-y-auto">
+            
+            <!-- Top Header -->
+            <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-8 shadow-sm">
+                <h1 id="header-title" class="text-xl font-bold text-slate-800">Front Desk Dashboard</h1>
+                <div class="flex items-center space-x-4">
+                    <button onclick="switchTab('checkin')" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Check-In</span>
+                    </button>
+                    <button onclick="switchTab('conference')" class="bg-indigo-700 hover:bg-indigo-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition shadow-sm flex items-center space-x-2">
+                        <i class="fa-solid fa-handshake"></i>
+                        <span>Conference</span>
+                    </button>
+                    <div class="w-10 h-10 rounded-full bg-slate-200 flex items-center justify-center font-bold text-slate-700">HP</div>
+                </div>
+            </header>
+
+            <!-- Views Container -->
+            <main class="p-8 max-w-7xl mx-auto w-full space-y-6">
+
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="space-y-6">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-sm font-medium text-slate-500">Total Occupancy</p>
+                            <h3 id="stat-occupancy" class="text-2xl font-bold text-slate-800 mt-2">0%</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-sm font-medium text-slate-500">Available Rooms</p>
+                            <h3 id="stat-available" class="text-2xl font-bold text-slate-800 mt-2">31</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-sm font-medium text-slate-500">Active Conferences</p>
+                            <h3 id="stat-conferences" class="text-2xl font-bold text-indigo-700 mt-2">0</h3>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm">
+                            <p class="text-sm font-medium text-slate-500">Active Guests & Events</p>
+                            <h3 id="stat-active" class="text-2xl font-bold text-slate-800 mt-2">0</h3>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Action Control Bar -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex justify-between items-center flex-wrap gap-4">
+                        <div class="flex items-center space-x-2">
+                            <i class="fa-solid fa-sliders text-blue-600"></i>
+                            <span class="text-sm font-bold text-slate-800">Revenue Management & Custom Entries</span>
+                        </div>
+                        <div class="flex items-center space-x-3">
+                            <button onclick="openCustomRevenueModal()" class="bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold text-xs px-3.5 py-2 rounded-lg transition border border-blue-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-plus-circle"></i>
+                                <span>Add Custom Revenue</span>
+                            </button>
+                            <button onclick="clearTodayRevenue()" class="bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold text-xs px-3.5 py-2 rounded-lg transition border border-amber-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-rotate-left"></i>
+                                <span>Clear Today's Revenue</span>
+                            </button>
+                            <button onclick="clearMonthlyRevenue()" class="bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold text-xs px-3.5 py-2 rounded-lg transition border border-rose-200 flex items-center space-x-2">
+                                <i class="fa-solid fa-trash-can"></i>
+                                <span>Clear Monthly Revenue</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Revenue Tables Grid (Today & Monthly) -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <!-- Today's Revenue Table -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                                <h2 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-calendar-day text-blue-600"></i>
+                                    <span>Today's Revenue Breakdown</span>
+                                </h2>
+                                <span id="today-date-label" class="text-xs font-semibold bg-blue-100 text-blue-800 px-2.5 py-1 rounded-full"></span>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                            <th class="p-3.5">Category / Item</th>
+                                            <th class="p-3.5 text-center">Count / Qty</th>
+                                            <th class="p-3.5 text-right">Revenue (BDT)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="today-revenue-tbody" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="bg-blue-50/60 font-bold text-blue-900 border-t border-slate-200">
+                                            <td class="p-3.5">Total Today's Revenue</td>
+                                            <td class="p-3.5 text-center" id="today-total-count">0</td>
+                                            <td class="p-3.5 text-right text-emerald-700" id="today-total-amount">৳0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Monthly Revenue Table -->
+                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                            <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-slate-50">
+                                <h2 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-calendar-days text-emerald-600"></i>
+                                    <span>Monthly Revenue Breakdown</span>
+                                </h2>
+                                <span id="monthly-date-label" class="text-xs font-semibold bg-emerald-100 text-emerald-800 px-2.5 py-1 rounded-full"></span>
+                            </div>
+                            <div class="overflow-x-auto flex-1">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                            <th class="p-3.5">Category / Item</th>
+                                            <th class="p-3.5 text-center">Count / Qty</th>
+                                            <th class="p-3.5 text-right">Revenue (BDT)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="monthly-revenue-tbody" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Dynamic -->
+                                    </tbody>
+                                    <tfoot>
+                                        <tr class="bg-emerald-50/60 font-bold text-emerald-900 border-t border-slate-200">
+                                            <td class="p-3.5">Total Monthly Revenue</td>
+                                            <td class="p-3.5 text-center" id="monthly-total-count">0</td>
+                                            <td class="p-3.5 text-right text-emerald-700" id="monthly-total-amount">৳0.00</td>
+                                        </tr>
+                                    </tfoot>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Room Grid -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-slate-800">Live Room Status Grid (Rooms 1 to 31)</h2>
+                        </div>
+                        <div id="room-grid" class="p-6 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: NEW CHECK-IN FORM -->
+                <section id="view-checkin" class="hidden space-y-6 max-w-2xl mx-auto">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-user-plus text-blue-700"></i>
+                                <span>New Guest Check-In Form</span>
+                            </h2>
+                            <span class="text-xs bg-blue-50 text-blue-700 font-semibold px-2.5 py-1 rounded-full border border-blue-200">
+                                <i class="fa-solid fa-magnifying-glass mr-1"></i>Database Active
+                            </span>
+                        </div>
+
+                        <form id="checkinForm" onsubmit="handleNewCheckIn(event)" class="space-y-4">
+                            <div class="relative">
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">
+                                    Search Guest Name (Auto-Fills Details)
+                                </label>
+                                <div class="relative">
+                                    <input type="text" id="inputName" autocomplete="off" required 
+                                           oninput="handleNameSearch(this.value)" 
+                                           class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none pr-10" 
+                                           placeholder="Type name (e.g. Md. Talukder, Rubel, etc.)">
+                                    <i class="fa-solid fa-search absolute right-3 top-3 text-slate-400"></i>
+                                </div>
+                                <div id="searchResults" class="absolute z-20 left-0 right-0 bg-white border border-slate-200 rounded-lg shadow-xl mt-1 hidden max-h-60 overflow-y-auto divide-y divide-slate-100"></div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Address / Where is he from?</label>
+                                <input type="text" id="inputAddress" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" placeholder="Auto-filled or type address">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone Number</label>
+                                    <input type="text" id="inputPhone" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none" placeholder="Auto-filled or type phone">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Occupants (Adults / Children)</label>
+                                    <input type="text" id="inputOccupants" required value="2 Adults, 0 Children" class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Select Room (1 - 31)</label>
+                                <select id="inputRoom" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none"></select>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Check-In Date (DD/MM/YYYY)</label>
+                                    <input type="text" id="inputCheckIn" placeholder="DD/MM/YYYY" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Check-Out Date (DD/MM/YYYY)</label>
+                                    <input type="text" id="inputCheckOut" placeholder="DD/MM/YYYY" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end space-x-3">
+                                <button type="button" onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2.5 rounded-lg text-sm font-medium transition">Cancel</button>
+                                <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">Save Check-In Record</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- VIEW 2.5: NEW CONFERENCE / EVENT BOOKING -->
+                <section id="view-conference" class="hidden space-y-6 max-w-2xl mx-auto">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-8">
+                        <div class="flex justify-between items-center mb-6">
+                            <h2 class="text-xl font-bold text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-handshake-angle text-indigo-700"></i>
+                                <span>New Conference / Event Booking</span>
+                            </h2>
+                            <span class="text-xs bg-indigo-50 text-indigo-700 font-semibold px-2.5 py-1 rounded-full border border-indigo-200">
+                                <i class="fa-solid fa-users mr-1"></i>Event & Catering Package
+                            </span>
+                        </div>
+
+                        <form id="conferenceForm" onsubmit="handleNewConference(event)" class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Conference / Event Name</label>
+                                <input type="text" id="confName" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="e.g. Annual District Banking Seminar, Rotary Club Meeting">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Organizer / Contact Person</label>
+                                    <input type="text" id="confOrganizer" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="Organizer Full Name">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Phone Number</label>
+                                    <input type="text" id="confPhone" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="017xxxxxxxx">
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Number of People (Attendees)</label>
+                                    <input type="number" id="confPeopleCount" min="1" value="50" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Event Date (DD/MM/YYYY)</label>
+                                    <input type="text" id="confDate" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="DD/MM/YYYY">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Hall Rent Price (BDT)</label>
+                                <input type="number" id="confHallPrice" min="0" value="10000" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="10000">
+                            </div>
+
+                            <div class="border-t border-slate-200 pt-4 space-y-3">
+                                <h3 class="text-sm font-bold text-slate-800 flex items-center space-x-2">
+                                    <i class="fa-solid fa-utensils text-indigo-600"></i>
+                                    <span>Catering & Food Menu Configuration</span>
+                                </h3>
+
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                    <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                        <input type="checkbox" id="menuBuffetLunch" checked onchange="toggleMenuDetails()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                                        <span class="font-medium text-slate-700">Buffet Lunch / Dinner</span>
+                                    </label>
+                                    <label class="flex items-center space-x-2 text-sm cursor-pointer">
+                                        <input type="checkbox" id="menuSnacks" checked onchange="toggleMenuDetails()" class="rounded text-indigo-600 focus:ring-indigo-500 w-4 h-4">
+                                        <span class="font-medium text-slate-700">Tea, Coffee & Snacks</span>
+                                    </label>
+                                </div>
+
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">What They Eat (Menu & Food Details)</label>
+                                    <textarea id="confFoodDetails" rows="3" class="w-full border border-slate-300 rounded-lg px-4 py-2 text-sm focus:ring-2 focus:ring-indigo-600 outline-none" placeholder="e.g. Polao, Mutton Roast, Chicken Curry, Salad, Mineral Water, Sweets & Standard Tea with Biscuits">Buffet Lunch (Polao, Chicken Roast, Beef Rezala, Salad, Soft Drinks) & Evening Snacks (Tea, Biscuits, Chicken Patty)</textarea>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4">
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Food Cost Per Person (BDT)</label>
+                                        <input type="number" id="confFoodRatePerPerson" min="0" value="350" required class="w-full border border-slate-300 rounded-lg px-4 py-2.5 text-sm focus:ring-2 focus:ring-indigo-600 outline-none">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Total Estimated Food Price</label>
+                                        <input type="text" id="confFoodTotalDisplay" readonly value="৳17,500" class="w-full bg-slate-100 border border-slate-300 rounded-lg px-4 py-2.5 text-sm font-bold text-slate-700 outline-none">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="pt-4 flex justify-end space-x-3">
+                                <button type="button" onclick="switchTab('dashboard')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-6 py-2.5 rounded-lg text-sm font-medium transition">Cancel</button>
+                                <button type="submit" class="bg-indigo-700 hover:bg-indigo-800 text-white px-6 py-2.5 rounded-lg text-sm font-medium transition shadow-sm">Save Conference Booking</button>
+                            </div>
+                        </form>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: ACTIVE LEDGER -->
+                <section id="view-records" class="hidden space-y-6">
+                    <!-- Search Bar for Active Ledger -->
+                    <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center space-x-3">
+                        <i class="fa-solid fa-search text-slate-400 ml-2"></i>
+                        <input type="text" id="activeLedgerSearch" oninput="renderRecordsTable(); renderConferencesTable();" class="w-full outline-none text-sm text-slate-700" placeholder="Search active room stays or conferences by guest name, phone, room number, or code...">
+                    </div>
+
+                    <!-- Check-in active ledger -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                            <h2 class="text-lg font-bold text-slate-800">Active Room Check-In Ledger & Meal Management</h2>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                        <th class="p-4">#</th>
+                                        <th class="p-4">Guest Name / Code</th>
+                                        <th class="p-4">Room</th>
+                                        <th class="p-4">Check-In</th>
+                                        <th class="p-4">Check-Out & Status</th>
+                                        <th class="p-4">Add Meal / Food Item</th>
+                                        <th class="p-4 text-center">Excel Sheet File</th>
+                                        <th class="p-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="records-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Conference active ledger -->
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-200 flex justify-between items-center bg-indigo-50/50">
+                            <h2 class="text-lg font-bold text-slate-800 flex items-center space-x-2">
+                                <i class="fa-solid fa-handshake text-indigo-700"></i>
+                                <span>Active Conferences & Events Ledger</span>
+                            </h2>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                        <th class="p-4">#</th>
+                                        <th class="p-4">Conference Name / Code</th>
+                                        <th class="p-4">Organizer</th>
+                                        <th class="p-4">Attendees</th>
+                                        <th class="p-4">Event Date & Status</th>
+                                        <th class="p-4">Food / What They Eat</th>
+                                        <th class="p-4 text-center">Excel Sheet File</th>
+                                        <th class="p-4 text-right">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="conferences-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: FULL GUEST & EVENT HISTORY ARCHIVE -->
+                <section id="view-history" class="hidden space-y-6">
+                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div class="p-6 border-b border-slate-200 flex justify-between items-center flex-wrap gap-4">
+                            <div>
+                                <h2 class="text-lg font-bold text-slate-800">Complete Guest Stay & Conference History Archive</h2>
+                                <p class="text-xs text-slate-500 mt-0.5">Permanent log of all past stays, conference events, and completed receipts.</p>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <div class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 flex items-center space-x-2">
+                                    <i class="fa-solid fa-search text-slate-400 text-xs"></i>
+                                    <input type="text" id="historySearch" oninput="renderHistoryTable()" class="outline-none text-xs bg-transparent text-slate-700 w-48" placeholder="Search invoices...">
+                                </div>
+                                <button onclick="clearHistory()" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-3 py-1.5 rounded-lg transition border border-rose-200">Clear Archive History</button>
+                            </div>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold uppercase text-slate-500">
+                                        <th class="p-4">#</th>
+                                        <th class="p-4">Code</th>
+                                        <th class="p-4">Type</th>
+                                        <th class="p-4">Name / Title</th>
+                                        <th class="p-4">Contact / Phone</th>
+                                        <th class="p-4">Details / Count</th>
+                                        <th class="p-4">Date</th>
+                                        <th class="p-4 text-center">Archived Sheet</th>
+                                        <th class="p-4 text-right">Delete Item</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Dynamic -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal for Custom Revenue Addition -->
+    <div id="customRevModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base font-bold text-slate-800 flex items-center space-x-2">
+                    <i class="fa-solid fa-plus-circle text-blue-600"></i>
+                    <span>Add Custom Revenue Item</span>
+                </h3>
+                <button onclick="closeCustomRevenueModal()" class="text-slate-400 hover:text-slate-600 text-sm font-bold"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="handleCustomRevenueSubmit(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Item / Revenue Description</label>
+                    <input type="text" id="customRevDesc" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" placeholder="e.g. Extra Laundry Service, Car Parking, Hall Decoration">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Category Type</label>
+                    <select id="customRevCategory" class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                        <option value="Food & Beverage">Food & Beverage Service</option>
+                        <option value="Room Accommodation">Room Service / Fee</option>
+                        <option value="Conference Service">Conference Rent / Service</option>
+                        <option value="Other Miscellaneous">Other Miscellaneous Income</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Count / Quantity</label>
+                        <input type="number" id="customRevQty" min="1" value="1" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Amount (BDT)</label>
+                        <input type="number" id="customRevAmount" min="0" value="500" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" placeholder="500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Date (DD/MM/YYYY)</label>
+                    <input type="text" id="customRevDate" required class="w-full border border-slate-300 rounded-lg px-3.5 py-2 text-sm focus:ring-2 focus:ring-blue-600 outline-none" placeholder="DD/MM/YYYY">
+                </div>
+                <div class="pt-3 flex justify-end space-x-2">
+                    <button type="button" onclick="closeCustomRevenueModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-xs font-medium transition">Cancel</button>
+                    <button type="submit" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-xs font-medium transition shadow-sm">Add Revenue Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal for Hotel Pritom Excel Template Structure (Supports Room or Conference) -->
+    <div id="printModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bg-white rounded-xl max-w-3xl w-full p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
+            
+            <div id="printableReceipt" class="border border-slate-300 p-6 bg-white text-slate-900 space-y-4 text-xs font-sans">
+                
+                <!-- Title Header Row -->
+                <div class="bg-[#0f2a4a] text-white p-3 text-center rounded-sm">
+                    <h2 class="text-lg font-black tracking-widest uppercase">HOTEL PRITOM</h2>
+                    <p class="text-[10px] text-slate-300">144/1, SCB Road, Borobazar, Kushtia, Bangladesh | Tel: 01716418175</p>
+                </div>
+
+                <!-- Sub-bar Receipt & Code info -->
+                <div class="flex justify-between items-center bg-slate-100 px-3 py-1.5 border border-slate-300 text-[11px] font-semibold">
+                    <span id="r-type-badge">HOTEL RECEIPT</span>
+                    <span>Code: <span id="r-code">RC-000001</span></span>
+                    <span>Date: <span id="r-today"></span></span>
+                    <span class="text-emerald-700">Status: [PAID]</span>
+                </div>
+
+                <!-- Guest / Organizer Information Box -->
+                <div>
+                    <div id="r-section-title" class="bg-[#0f2a4a] text-white px-2 py-1 font-bold text-[11px]">GUEST INFORMATION</div>
+                    <table class="w-full border-collapse border border-slate-300 mt-1">
+                        <tr id="r-row-1">
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50 w-1/4" id="r-lbl-1">Guest Name:</td>
+                            <td class="border border-slate-300 p-1.5 font-medium" id="r-val-1"></td>
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50 w-1/4" id="r-lbl-2">Room Number:</td>
+                            <td class="border border-slate-300 p-1.5 font-medium" id="r-val-2"></td>
+                        </tr>
+                        <tr id="r-row-2">
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50" id="r-lbl-3">Address / From:</td>
+                            <td class="border border-slate-300 p-1.5" id="r-val-3"></td>
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50" id="r-lbl-4">Check-In Date:</td>
+                            <td class="border border-slate-300 p-1.5" id="r-val-4"></td>
+                        </tr>
+                        <tr id="r-row-3">
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50" id="r-lbl-5">Phone Number:</td>
+                            <td class="border border-slate-300 p-1.5" id="r-val-5"></td>
+                            <td class="border border-slate-300 p-1.5 font-bold bg-slate-50" id="r-lbl-6">Check-Out Date:</td>
+                            <td class="border border-slate-300 p-1.5" id="r-val-6"></td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Itemized Charges -->
+                <div>
+                    <div class="bg-[#0f2a4a] text-white px-2 py-1 font-bold text-[11px]">ITEMIZED CHARGES & CATERING DETAILS</div>
+                    <table class="w-full border-collapse border border-slate-300 mt-1 text-center">
+                        <thead>
+                            <tr class="bg-slate-100 font-bold border-b border-slate-300">
+                                <th class="border border-slate-300 p-1.5">#</th>
+                                <th class="border border-slate-300 p-1.5">Date</th>
+                                <th class="border border-slate-300 p-1.5">Item Description</th>
+                                <th class="border border-slate-300 p-1.5">Category</th>
+                                <th class="border border-slate-300 p-1.5">Qty / Persons</th>
+                                <th class="border border-slate-300 p-1.5">Unit Rate (BDT)</th>
+                                <th class="border border-slate-300 p-1.5">Total Amount (BDT)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="r-items-body">
+                            <!-- Dynamic Item Rows -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Totals Section -->
+                <div class="flex justify-end">
+                    <table class="w-1/2 border-collapse border border-slate-300 text-right">
+                        <tr>
+                            <td class="border border-slate-300 p-1 font-semibold bg-slate-50">Subtotal Charges:</td>
+                            <td class="border border-slate-300 p-1 font-bold" id="r-subtotal">৳0.00</td>
+                        </tr>
+                        <tr class="bg-blue-50 font-bold text-blue-900">
+                            <td class="border border-slate-300 p-1.5">NET TOTAL PAID:</td>
+                            <td class="border border-slate-300 p-1.5" id="r-net-total">৳0.00</td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- Signatures -->
+                <div class="pt-2">
+                    <div class="grid grid-cols-2 pt-6 text-center">
+                        <div>
+                            <div class="border-b border-slate-400 w-48 mx-auto mb-1"></div>
+                            <p class="font-semibold text-slate-600">Client / Organizer Signature</p>
+                        </div>
+                        <div>
+                            <div class="border-b border-slate-400 w-48 mx-auto mb-1"></div>
+                            <p class="font-semibold text-slate-600">Authorized Signature</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center pt-4 border-t border-slate-300 text-[11px] font-bold text-slate-600">
+                    <p>Thank you for choosing Hotel Pritom in Kushtia!</p>
+                </div>
+
+            </div>
+
+            <!-- Modal Action Buttons -->
+            <div class="flex justify-end space-x-3 no-print pt-2">
+                <button onclick="closePrintModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-lg text-sm font-medium transition">Close</button>
+                <button onclick="window.print()" class="bg-blue-700 hover:bg-blue-800 text-white px-5 py-2 rounded-lg text-sm font-medium transition flex items-center space-x-2">
+                    <i class="fa-solid fa-print"></i>
+                    <span>Print Excel Sheet</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Toast Element for Auto-Copy -->
+    <div id="hotelToast" class="fixed bottom-6 right-6 bg-slate-900 text-white px-4 py-3 rounded-lg shadow-xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center space-x-3 border border-slate-700">
+        <i class="fa-solid fa-clipboard-check text-emerald-400 text-lg"></i>
+        <div>
+            <p class="text-xs font-semibold text-slate-300">Clipboard Auto-Copy</p>
+            <p id="hotelToastMsg" class="text-sm font-bold text-white"></p>
+        </div>
+    </div>
+
+    <!-- App Logic Script -->
+    <script>
+        let bangladeshiPeople = [];
+        
+        async function initPeopleDatabase() {
+            try {
+                bangladeshiPeople = [
+                    {"name": "Md. Talukder", "address": "House 36, Road 48, Rajpara, Rajshahi", "phone": "01783197857"},
+                    {"name": "Rubel Akter", "address": "House 24, Road 14, Banani, Dhaka", "phone": "01877827638"},
+                    {"name": "Nasir Chowdhury", "address": "House 57, Road 29, Paduar Bazar, Comilla", "phone": "01447338124"},
+                    {"name": "Shamim Akter", "address": "House 40, Road 14, Nathullabad, Barisal", "phone": "01555176955"},
+                    {"name": "Tanvir Ali", "address": "House 217, Road 23, Halishahar, Chittagong", "phone": "01445503389"},
+                    {"name": "Shuvo Uddin", "address": "House 89, Road 45, Terokhada, Khulna", "phone": "01362706591"},
+                    {"name": "Shahid Bhowmik", "address": "House 142, Road 4, Zindabazar, Sylhet", "phone": "01991443657"},
+                    {"name": "Md. Islam", "address": "House 10, Road 37, Shibganj, Bogra", "phone": "01529688463"},
+                    {"name": "Naimur Mia", "address": "House 121, Road 2, College Road, Rangpur", "phone": "01691350878"},
+                    {"name": "Jahidul Bhowmik", "address": "House 222, Road 21, Chawkbazar, Chittagong", "phone": "01955113945"}
+                ];
+            } catch(e) { console.error(e); }
+        }
+        initPeopleDatabase();
+
+        function handleNameSearch(query) {
+            const resultsBox = document.getElementById('searchResults');
+            if (!query || query.trim().length < 1) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            const cleanQuery = query.toLowerCase().trim();
+            const matches = bangladeshiPeople.filter(person => 
+                person.name.toLowerCase().includes(cleanQuery) ||
+                person.phone.includes(cleanQuery) ||
+                person.address.toLowerCase().includes(cleanQuery)
+            ).slice(0, 8);
+
+            if (matches.length === 0) {
+                resultsBox.classList.add('hidden');
+                return;
+            }
+
+            resultsBox.innerHTML = '';
+            matches.forEach(person => {
+                const item = document.createElement('div');
+                item.className = "p-3 hover:bg-blue-50 cursor-pointer transition flex justify-between items-center";
+                item.onclick = () => selectGuest(person);
+                item.innerHTML = `
+                    <div>
+                        <p class="font-bold text-slate-800 text-sm">${person.name}</p>
+                        <p class="text-xs text-slate-500">${person.address}</p>
+                    </div>
+                    <span class="text-xs font-mono font-semibold text-blue-700 bg-blue-100 px-2 py-0.5 rounded">${person.phone}</span>
+                `;
+                resultsBox.appendChild(item);
+            });
+
+            resultsBox.classList.remove('hidden');
+        }
+
+        function selectGuest(person) {
+            document.getElementById('inputName').value = person.name;
+            document.getElementById('inputAddress').value = person.address;
+            document.getElementById('inputPhone').value = person.phone;
+            document.getElementById('searchResults').classList.add('hidden');
+        }
+
+        document.addEventListener('click', function(e) {
+            const searchBox = document.getElementById('searchResults');
+            const nameInput = document.getElementById('inputName');
+            if (searchBox && !searchBox.contains(e.target) && e.target !== nameInput) {
+                searchBox.classList.add('hidden');
+            }
+        });
+
+        function formatDateToDDMMYYYY(dateInput) {
+            if (!dateInput) return '';
+            if (typeof dateInput === 'string' && dateInput.includes('/')) return dateInput; 
+            let parts;
+            if (typeof dateInput === 'string' && dateInput.includes('-')) {
+                parts = dateInput.split('-');
+                if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            }
+            const d = new Date(dateInput);
+            if (isNaN(d.getTime())) return dateInput;
+            const day = String(d.getDate()).padStart(2, '0');
+            const month = String(d.getMonth() + 1).padStart(2, '0');
+            const year = d.getFullYear();
+            return `${day}/${month}/${year}`;
+        }
+
+        function parseDDMMYYYY(str) {
+            if (!str) return new Date();
+            if (str.includes('-')) return new Date(str); 
+            const parts = str.split('/');
+            if (parts.length === 3) return new Date(`${parts[2]}-${parts[1]}-${parts[0]}`);
+            return new Date(str);
+        }
+
+        function calculateNights(checkInStr, checkOutStr) {
+            const start = parseDDMMYYYY(checkInStr);
+            const end = parseDDMMYYYY(checkOutStr);
+            const diffTime = end - start;
+            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+            return diffDays > 0 ? diffDays : 1;
+        }
+
+        function checkDateStatus(dateStr) {
+            if (!dateStr) return 'normal';
+            const targetDate = parseDDMMYYYY(dateStr);
+            targetDate.setHours(0,0,0,0);
+            
+            const today = new Date();
+            today.setHours(0,0,0,0);
+
+            const diffTime = targetDate - today;
+            const diffDays = Math.round(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays < 0) return 'overdue';
+            if (diffDays === 0) return 'due-today';
+            return 'normal';
+        }
+
+        let rooms = [];
+        for (let i = 1; i <= 31; i++) {
+            let type = 'Standard Single';
+            let price = 1200;
+            if (i > 10 && i <= 20) { type = 'Standard Double'; price = 1800; } 
+            else if (i > 20 && i <= 28) { type = 'Deluxe Suite'; price = 2500; } 
+            else if (i > 28) { type = 'Executive King'; price = 3500; }
+            rooms.push({ id: 100 + i, number: i < 10 ? '0' + i : '' + i, type: type, price: price, status: 'Available' });
+        }
+
+        let records = JSON.parse(localStorage.getItem('hotel_pritom_active_records')) || [];
+        let conferences = JSON.parse(localStorage.getItem('hotel_pritom_active_conferences')) || [];
+        let guestHistory = JSON.parse(localStorage.getItem('hotel_pritom_guest_history')) || [];
+        let customRevenues = JSON.parse(localStorage.getItem('hotel_pritom_custom_revenues')) || [];
+        let clearedTodayDates = JSON.parse(localStorage.getItem('hotel_pritom_cleared_today_dates')) || [];
+        let clearedMonths = JSON.parse(localStorage.getItem('hotel_pritom_cleared_months')) || [];
+
+        records.forEach(rec => {
+            const room = rooms.find(r => r.number === rec.roomNumber);
+            if (room) room.status = 'Occupied';
+        });
+
+        function saveToLocalStorage() {
+            localStorage.setItem('hotel_pritom_active_records', JSON.stringify(records));
+            localStorage.setItem('hotel_pritom_active_conferences', JSON.stringify(conferences));
+            localStorage.setItem('hotel_pritom_guest_history', JSON.stringify(guestHistory));
+            localStorage.setItem('hotel_pritom_custom_revenues', JSON.stringify(customRevenues));
+            localStorage.setItem('hotel_pritom_cleared_today_dates', JSON.stringify(clearedTodayDates));
+            localStorage.setItem('hotel_pritom_cleared_months', JSON.stringify(clearedMonths));
+        }
+
+        function switchTab(tab) {
+            ['dashboard', 'checkin', 'conference', 'records', 'history'].forEach(t => {
+                document.getElementById('view-' + t).classList.add('hidden');
+                document.getElementById('nav-' + t).className = "flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-blue-900 hover:text-white transition";
+            });
+
+            document.getElementById('view-' + tab).classList.remove('hidden');
+            document.getElementById('nav-' + tab).className = "flex items-center space-x-3 px-4 py-3 rounded-lg bg-blue-700 text-white font-medium transition";
+
+            if(tab === 'dashboard') {
+                document.getElementById('header-title').innerText = "Front Desk Dashboard";
+                renderDashboard();
+            } else if(tab === 'checkin') {
+                document.getElementById('header-title').innerText = "New Guest Check-In";
+                populateRoomDropdown();
+                const today = new Date();
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                document.getElementById('inputCheckIn').value = formatDateToDDMMYYYY(today);
+                document.getElementById('inputCheckOut').value = formatDateToDDMMYYYY(tomorrow);
+            } else if(tab === 'conference') {
+                document.getElementById('header-title').innerText = "New Conference & Event Booking";
+                document.getElementById('confDate').value = formatDateToDDMMYYYY(new Date());
+            } else if(tab === 'records') {
+                document.getElementById('header-title').innerText = "Active Check-In & Conference Ledger";
+                renderRecordsTable();
+                renderConferencesTable();
+            } else if(tab === 'history') {
+                document.getElementById('header-title').innerText = "Full Guest & Event History Archive";
+                renderHistoryTable();
+            }
+        }
+
+        function populateRoomDropdown() {
+            const select = document.getElementById('inputRoom');
+            select.innerHTML = '';
+            const availableRooms = rooms.filter(r => r.status === 'Available');
+            if(availableRooms.length === 0) {
+                select.innerHTML = '<option value="">No rooms available</option>';
+            } else {
+                availableRooms.forEach(r => {
+                    const opt = document.createElement('option');
+                    opt.value = r.id;
+                    opt.textContent = `Room ${r.number} (${r.type} - ৳${r.price}/night)`;
+                    select.appendChild(opt);
+                });
+            }
+        }
+
+        document.addEventListener('input', function() {
+            const count = parseInt(document.getElementById('confPeopleCount')?.value) || 0;
+            const rate = parseInt(document.getElementById('confFoodRatePerPerson')?.value) || 0;
+            const total = count * rate;
+            const display = document.getElementById('confFoodTotalDisplay');
+            if (display) display.value = '৳' + total.toLocaleString();
+        });
+
+        function toggleMenuDetails() {}
+
+        function handleNewCheckIn(e) {
+            e.preventDefault();
+            const name = document.getElementById('inputName').value;
+            const address = document.getElementById('inputAddress').value;
+            const phone = document.getElementById('inputPhone').value;
+            const occupants = document.getElementById('inputOccupants').value;
+            const roomId = parseInt(document.getElementById('inputRoom').value);
+            const checkIn = document.getElementById('inputCheckIn').value;
+            const checkOut = document.getElementById('inputCheckOut').value;
+
+            const room = rooms.find(r => r.id === roomId);
+            if(!room) return;
+
+            room.status = 'Occupied';
+            const nights = calculateNights(checkIn, checkOut);
+
+            records.push({
+                id: Date.now(),
+                type: 'Room Check-In',
+                code: 'RC-' + Math.floor(100000 + Math.random() * 900000),
+                guestName: name,
+                guestAddress: address,
+                guestPhone: phone,
+                occupants: occupants,
+                roomNumber: room.number,
+                roomType: room.type,
+                roomPrice: room.price,
+                checkInDate: checkIn,
+                checkOutDate: checkOut,
+                nights: nights,
+                additionalCharges: [] 
+            });
+
+            saveToLocalStorage();
+            document.getElementById('checkinForm').reset();
+            switchTab('records');
+        }
+
+        function handleNewConference(e) {
+            e.preventDefault();
+            const confName = document.getElementById('confName').value;
+            const organizer = document.getElementById('confOrganizer').value;
+            const phone = document.getElementById('confPhone').value;
+            const peopleCount = parseInt(document.getElementById('confPeopleCount').value) || 0;
+            const date = document.getElementById('confDate').value;
+            const hallPrice = parseFloat(document.getElementById('confHallPrice').value) || 0;
+            const foodDetails = document.getElementById('confFoodDetails').value;
+            const foodRate = parseFloat(document.getElementById('confFoodRatePerPerson').value) || 0;
+            const foodTotal = peopleCount * foodRate;
+
+            conferences.push({
+                id: Date.now(),
+                type: 'Conference Event',
+                code: 'CF-' + Math.floor(100000 + Math.random() * 900000),
+                confName: confName,
+                organizer: organizer,
+                phone: phone,
+                peopleCount: peopleCount,
+                date: date,
+                hallPrice: hallPrice,
+                foodDetails: foodDetails,
+                foodRate: foodRate,
+                foodTotal: foodTotal
+            });
+
+            saveToLocalStorage();
+            document.getElementById('conferenceForm').reset();
+            switchTab('records');
+        }
+
+        function addMealCharge(recordId) {
+            const record = records.find(r => r.id === recordId);
+            if (!record) return;
+
+            const mealType = prompt("Select Meal Type:\n1. Breakfast (৳250)\n2. Lunch (৳400)\n3. Dinner (৳400)\n4. Custom Item", "Breakfast");
+            if (!mealType) return;
+
+            let itemName = "Breakfast Service";
+            let defaultPriceStr = "250";
+
+            if (mealType.toLowerCase().includes('lunch') || mealType === '2') {
+                itemName = "Lunch Service"; defaultPriceStr = "400";
+            } else if (mealType.toLowerCase().includes('dinner') || mealType === '3') {
+                itemName = "Dinner Service"; defaultPriceStr = "400";
+            } else if (mealType === '4' || mealType.toLowerCase().includes('custom')) {
+                itemName = prompt("Enter Custom Food/Beverage Description:", "Snacks & Tea");
+                if (!itemName) return;
+                defaultPriceStr = "100";
+            }
+
+            const priceInput = prompt(`Enter price expression for ${itemName} (e.g. 250):`, defaultPriceStr);
+            if (priceInput === null) return;
+
+            let calculatedPrice = 0;
+            try {
+                let sanitized = priceInput.replace(/[^0-9+\-*/().]/g, '');
+                calculatedPrice = Function(`'use strict'; return (${sanitized})`)();
+                if (isNaN(calculatedPrice)) calculatedPrice = 0;
+            } catch (err) {
+                calculatedPrice = 0;
+            }
+
+            record.additionalCharges.push({
+                date: formatDateToDDMMYYYY(new Date()),
+                description: itemName,
+                category: 'Food Service',
+                qty: 1,
+                price: calculatedPrice,
+                formula: priceInput.trim()
+            });
+
+            saveToLocalStorage();
+            renderRecordsTable();
+        }
+
+        function extendStay(recordId) {
+            const record = records.find(r => r.id === recordId);
+            if (!record) return;
+
+            const checkoutDateObj = parseDDMMYYYY(record.checkOutDate);
+            checkoutDateObj.setDate(checkoutDateObj.getDate() + 1);
+            record.checkOutDate = formatDateToDDMMYYYY(checkoutDateObj);
+            record.nights = calculateNights(record.checkInDate, record.checkOutDate);
+
+            saveToLocalStorage();
+            renderRecordsTable();
+        }
+
+        function openCustomRevenueModal() {
+            document.getElementById('customRevDate').value = formatDateToDDMMYYYY(new Date());
+            document.getElementById('customRevModal').classList.remove('hidden');
+            document.getElementById('customRevModal').classList.add('flex');
+        }
+
+        function closeCustomRevenueModal() {
+            document.getElementById('customRevModal').classList.remove('flex');
+            document.getElementById('customRevModal').classList.add('hidden');
+        }
+
+        function handleCustomRevenueSubmit(e) {
+            e.preventDefault();
+            const desc = document.getElementById('customRevDesc').value;
+            const category = document.getElementById('customRevCategory').value;
+            const qty = parseInt(document.getElementById('customRevQty').value) || 1;
+            const amount = parseFloat(document.getElementById('customRevAmount').value) || 0;
+            const date = document.getElementById('customRevDate').value;
+
+            customRevenues.push({
+                id: Date.now(),
+                code: 'REV-' + Math.floor(100000 + Math.random() * 900000),
+                description: desc,
+                category: category,
+                qty: qty,
+                amount: amount,
+                date: date
+            });
+
+            saveToLocalStorage();
+            closeCustomRevenueModal();
+            renderDashboard();
+            showHotelToast("Custom revenue item added successfully!");
+        }
+
+        function clearTodayRevenue() {
+            const todayStr = formatDateToDDMMYYYY(new Date());
+            if (confirm(`Are you sure you want to clear/reset Today's Revenue (${todayStr})? This will exclude all active stays, events, and custom entries for today from the calculations.`)) {
+                if (!clearedTodayDates.includes(todayStr)) {
+                    clearedTodayDates.push(todayStr);
+                    saveToLocalStorage();
+                    renderDashboard();
+                    showHotelToast("Today's revenue cleared successfully.");
+                }
+            }
+        }
+
+        function clearMonthlyRevenue() {
+            const currentMonthYear = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+            if (confirm(`Are you sure you want to clear/reset Monthly Revenue for ${currentMonthYear}? This will zero out the monthly totals.`)) {
+                if (!clearedMonths.includes(currentMonthYear)) {
+                    clearedMonths.push(currentMonthYear);
+                    saveToLocalStorage();
+                    renderDashboard();
+                    showHotelToast("Monthly revenue cleared successfully.");
+                }
+            }
+        }
+
+        function renderDashboard() {
+            const total = rooms.length;
+            const available = rooms.filter(r => r.status === 'Available').length;
+            const occupied = rooms.filter(r => r.status === 'Occupied').length;
+
+            document.getElementById('stat-occupancy').innerText = Math.round((occupied / total) * 100) + '%';
+            document.getElementById('stat-available').innerText = available;
+            document.getElementById('stat-conferences').innerText = conferences.length;
+            document.getElementById('stat-active').innerText = records.length + conferences.length;
+
+            const todayStr = formatDateToDDMMYYYY(new Date());
+            const currentMonthYear = new Date().toLocaleString('default', { month: 'long', year: 'numeric' });
+            document.getElementById('today-date-label').innerText = todayStr;
+            document.getElementById('monthly-date-label').innerText = currentMonthYear;
+
+            let todayRoomCount = 0, todayRoomRev = 0;
+            let todayFoodCount = 0, todayFoodRev = 0;
+            let todayConfRentCount = 0, todayConfRentRev = 0;
+            let todayConfFoodCount = 0, todayConfFoodRev = 0;
+            let todayCustomCount = 0, todayCustomRev = 0;
+
+            let monthlyRoomCount = 0, monthlyRoomRev = 0;
+            let monthlyFoodCount = 0, monthlyFoodRev = 0;
+            let monthlyConfRentCount = 0, monthlyConfRentRev = 0;
+            let monthlyConfFoodCount = 0, monthlyConfFoodRev = 0;
+            let monthlyCustomCount = 0, monthlyCustomRev = 0;
+
+            const isTodayCleared = clearedTodayDates.includes(todayStr);
+            const isMonthCleared = clearedMonths.includes(currentMonthYear);
+
+            if (!isMonthCleared) {
+                const allStays = [...records, ...guestHistory];
+                const allConferences = [...conferences, ...guestHistory.filter(h => h.type === 'Conference Event')];
+
+                allStays.forEach(rec => {
+                    if(rec.type === 'Room Check-In') {
+                        const nights = rec.nights || 1;
+                        const totalRoomCost = rec.roomPrice * nights;
+                        monthlyRoomCount += nights;
+                        monthlyRoomRev += totalRoomCost;
+
+                        if (!isTodayCleared && (rec.checkInDate === todayStr || rec.checkOutDate === todayStr)) {
+                            todayRoomCount += 1;
+                            todayRoomRev += totalRoomCost;
+                        }
+
+                        if (rec.additionalCharges) {
+                            rec.additionalCharges.forEach(charge => {
+                                monthlyFoodCount += 1;
+                                monthlyFoodRev += charge.price;
+                                if (!isTodayCleared && charge.date === todayStr) {
+                                    todayFoodCount += 1;
+                                    todayFoodRev += charge.price;
+                                }
+                            });
+                        }
+                    }
+                });
+
+                allConferences.forEach(conf => {
+                    monthlyConfRentCount += 1;
+                    monthlyConfRentRev += conf.hallPrice;
+                    monthlyConfFoodCount += conf.peopleCount;
+                    monthlyConfFoodRev += conf.foodTotal;
+
+                    if(!isTodayCleared && conf.date === todayStr) {
+                        todayConfRentCount += 1;
+                        todayConfRentRev += conf.hallPrice;
+                        todayConfFoodCount += conf.peopleCount;
+                        todayConfFoodRev += conf.foodTotal;
+                    }
+                });
+
+                customRevenues.forEach(rev => {
+                    monthlyCustomCount += rev.qty;
+                    monthlyCustomRev += rev.amount;
+
+                    if(!isTodayCleared && rev.date === todayStr) {
+                        todayCustomCount += rev.qty;
+                        todayCustomRev += rev.amount;
+                    }
+                });
+            }
+
+            const todayTbody = document.getElementById('today-revenue-tbody');
+            todayTbody.innerHTML = `
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Room Accommodations</td>
+                    <td class="p-3.5 text-center text-slate-600">${todayRoomCount} Stays</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${todayRoomRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Food & Beverage Services (Room)</td>
+                    <td class="p-3.5 text-center text-slate-600">${todayFoodCount} Items</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${todayFoodRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Conference Rent</td>
+                    <td class="p-3.5 text-center text-slate-600">${todayConfRentCount} Events</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${todayConfRentRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Conference Food & Catering</td>
+                    <td class="p-3.5 text-center text-slate-600">${todayConfFoodCount} Persons</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${todayConfFoodRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Custom Revenue Additions</td>
+                    <td class="p-3.5 text-center text-slate-600">${todayCustomCount} Entries</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${todayCustomRev.toLocaleString()}.00</td>
+                </tr>
+            `;
+            const todayTotalCount = todayRoomCount + todayFoodCount + todayConfRentCount + todayConfFoodCount + todayCustomCount;
+            const todayTotalAmount = todayRoomRev + todayFoodRev + todayConfRentRev + todayConfFoodRev + todayCustomRev;
+            document.getElementById('today-total-count').innerText = todayTotalCount + ' Entries';
+            document.getElementById('today-total-amount').innerText = '৳' + todayTotalAmount.toLocaleString() + '.00';
+
+            const monthlyTbody = document.getElementById('monthly-revenue-tbody');
+            monthlyTbody.innerHTML = `
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Room Accommodations</td>
+                    <td class="p-3.5 text-center text-slate-600">${monthlyRoomCount} Nights</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${monthlyRoomRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Food & Beverage Services (Room)</td>
+                    <td class="p-3.5 text-center text-slate-600">${monthlyFoodCount} Items</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${monthlyFoodRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Conference Rent</td>
+                    <td class="p-3.5 text-center text-slate-600">${monthlyConfRentCount} Events</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${monthlyConfRentRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Conference Food & Catering</td>
+                    <td class="p-3.5 text-center text-slate-600">${monthlyConfFoodCount} Persons</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${monthlyConfFoodRev.toLocaleString()}.00</td>
+                </tr>
+                <tr>
+                    <td class="p-3.5 font-medium text-slate-800">Custom Revenue Additions</td>
+                    <td class="p-3.5 text-center text-slate-600">${monthlyCustomCount} Entries</td>
+                    <td class="p-3.5 text-right font-semibold text-slate-800">৳${monthlyCustomRev.toLocaleString()}.00</td>
+                </tr>
+            `;
+            const monthlyTotalCount = monthlyRoomCount + monthlyFoodCount + monthlyConfRentCount + monthlyConfFoodCount + monthlyCustomCount;
+            const monthlyTotalAmount = monthlyRoomRev + monthlyFoodRev + monthlyConfRentRev + monthlyConfFoodRev + monthlyCustomRev;
+            document.getElementById('monthly-total-count').innerText = monthlyTotalCount + ' Entries';
+            document.getElementById('monthly-total-amount').innerText = '৳' + monthlyTotalAmount.toLocaleString() + '.00';
+
+            const grid = document.getElementById('room-grid');
+            grid.innerHTML = '';
+            rooms.forEach(room => {
+                let badgeColor = room.status === 'Available' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-blue-50 text-blue-700 border-blue-200';
+                const card = document.createElement('div');
+                card.className = "border rounded-lg p-3 flex flex-col justify-between bg-white shadow-sm";
+                card.innerHTML = `
+                    <div>
+                        <div class="flex justify-between items-start mb-2">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Room</span>
+                                <h3 class="text-lg font-bold text-slate-800">${room.number}</h3>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[10px] font-semibold border ${badgeColor}">${room.status}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                        <span class="font-bold text-slate-900">৳${room.price}</span>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        function renderRecordsTable() {
+            const tbody = document.getElementById('records-table-body');
+            const searchVal = (document.getElementById('activeLedgerSearch')?.value || '').toLowerCase().trim();
+            
+            const filtered = records.filter(rec => 
+                rec.guestName.toLowerCase().includes(searchVal) ||
+                rec.guestPhone.includes(searchVal) ||
+                rec.roomNumber.includes(searchVal) ||
+                rec.code.toLowerCase().includes(searchVal) ||
+                rec.guestAddress.toLowerCase().includes(searchVal)
+            );
+
+            tbody.innerHTML = '';
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No active room check-in records found matching search.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((rec, index) => {
+                const dateStatus = checkDateStatus(rec.checkOutDate);
+                let badgeHtml = '';
+                if (dateStatus === 'due-today') {
+                    badgeHtml = '<span class="inline-block mt-1 bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">Due Today</span>';
+                } else if (dateStatus === 'overdue') {
+                    badgeHtml = '<span class="inline-block mt-1 bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">Overdue / Passed</span>';
+                } else {
+                    badgeHtml = '<span class="inline-block mt-1 bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">On Schedule</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-slate-500">${index + 1}</td>
+                    <td class="p-4 font-semibold text-slate-800">
+                        ${rec.guestName}
+                        <div class="text-xs text-slate-500 font-normal">Code: <span class="font-mono text-blue-600 font-medium">${rec.code}</span> | Ph: ${rec.guestPhone}</div>
+                    </td>
+                    <td class="p-4 font-bold text-slate-700">Room ${rec.roomNumber}</td>
+                    <td class="p-4"><input type="text" value="${rec.checkInDate}" onchange="updateRecordDate(${rec.id}, 'checkInDate', this.value)" class="border border-slate-200 rounded px-2 py-1 w-28 text-xs bg-white outline-none"></td>
+                    <td class="p-4">
+                        <div class="flex items-center space-x-2">
+                            <input type="text" value="${rec.checkOutDate}" onchange="updateRecordDate(${rec.id}, 'checkOutDate', this.value)" class="border border-slate-200 rounded px-2 py-1 w-28 text-xs bg-white outline-none">
+                            <button onclick="extendStay(${rec.id})" title="Extend 1 Day" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs px-2 py-1 rounded border border-blue-200 font-bold transition">+1D</button>
+                        </div>
+                        <div>${badgeHtml}</div>
+                    </td>
+                    <td class="p-4">
+                        <button onclick="addMealCharge(${rec.id})" class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-semibold transition border border-amber-200">
+                            <i class="fa-solid fa-utensils"></i>
+                            <span>Add Meal (${rec.additionalCharges.length})</span>
+                        </button>
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick='openReceiptModalById(${rec.id})' class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-semibold transition border border-emerald-200">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Open Excel Sheet</span>
+                        </button>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="checkoutRecord(${rec.id}, '${rec.roomNumber}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold px-3 py-1.5 transition">Check-Out</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function renderConferencesTable() {
+            const tbody = document.getElementById('conferences-table-body');
+            const searchVal = (document.getElementById('activeLedgerSearch')?.value || '').toLowerCase().trim();
+
+            const filtered = conferences.filter(conf => 
+                conf.confName.toLowerCase().includes(searchVal) ||
+                conf.organizer.toLowerCase().includes(searchVal) ||
+                conf.phone.includes(searchVal) ||
+                conf.code.toLowerCase().includes(searchVal)
+            );
+
+            tbody.innerHTML = '';
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="8" class="p-6 text-center text-slate-400">No active conference bookings found matching search.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((conf, index) => {
+                const dateStatus = checkDateStatus(conf.date);
+                let badgeHtml = '';
+                if (dateStatus === 'due-today') {
+                    badgeHtml = '<span class="inline-block mt-1 bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">Event Today</span>';
+                } else if (dateStatus === 'overdue') {
+                    badgeHtml = '<span class="inline-block mt-1 bg-rose-100 text-rose-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-rose-300">Date Passed</span>';
+                } else {
+                    badgeHtml = '<span class="inline-block mt-1 bg-indigo-100 text-indigo-800 text-[10px] font-semibold px-2 py-0.5 rounded-full">Upcoming</span>';
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-slate-500">${index + 1}</td>
+                    <td class="p-4 font-semibold text-indigo-900">
+                        ${conf.confName}
+                        <div class="text-xs text-slate-500 font-normal">Code: <span class="font-mono text-indigo-600 font-medium">${conf.code}</span></div>
+                    </td>
+                    <td class="p-4 text-slate-800">
+                        ${conf.organizer}
+                        <div class="text-xs text-slate-500 font-normal">Ph: ${conf.phone}</div>
+                    </td>
+                    <td class="p-4 font-semibold text-indigo-700">${conf.peopleCount} Attendees</td>
+                    <td class="p-4 text-slate-600">
+                        ${conf.date}
+                        <div>${badgeHtml}</div>
+                    </td>
+                    <td class="p-4 text-xs text-slate-600 max-w-xs truncate" title="${conf.foodDetails}">
+                        <span class="font-semibold text-slate-800">Food:</span> ${conf.foodDetails}
+                    </td>
+                    <td class="p-4 text-center">
+                        <button onclick='openReceiptModalById(${conf.id})' class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 text-xs font-semibold transition border border-indigo-200">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>Open Excel Sheet</span>
+                        </button>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="completeConference(${conf.id})" class="text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-3 py-1.5 rounded transition">Complete Event</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateRecordDate(id, field, value) {
+            const rec = records.find(r => r.id === id);
+            if (rec) {
+                rec[field] = value;
+                rec.nights = calculateNights(rec.checkInDate, rec.checkOutDate);
+                saveToLocalStorage();
+                renderRecordsTable();
+            }
+        }
+
+        async function openReceiptModalById(recordId) {
+            const rec = records.find(r => r.id === recordId) || conferences.find(c => c.id === recordId) || guestHistory.find(h => h.id === recordId);
+            if (rec) {
+                try {
+                    await navigator.clipboard.writeText(rec.code);
+                    showHotelToast("Code " + rec.code + " copied automatically!");
+                } catch (err) {
+                    console.error("Clipboard copy failed: ", err);
+                }
+                openReceiptModal(rec);
+            }
+        }
+
+        function showHotelToast(message) {
+            const toast = document.getElementById('hotelToast');
+            const msgEl = document.getElementById('hotelToastMsg');
+            if (!toast || !msgEl) return;
+
+            msgEl.innerText = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            const searchVal = (document.getElementById('historySearch')?.value || '').toLowerCase().trim();
+
+            const filtered = guestHistory.filter(rec => {
+                let nameTitle = rec.type === 'Conference Event' ? rec.confName : rec.guestName;
+                let contactInfo = rec.type === 'Conference Event' ? rec.phone : rec.guestPhone;
+                return (
+                    nameTitle.toLowerCase().includes(searchVal) ||
+                    contactInfo.includes(searchVal) ||
+                    rec.code.toLowerCase().includes(searchVal)
+                );
+            });
+
+            tbody.innerHTML = '';
+
+            if(filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="p-6 text-center text-slate-400">No archived history records found matching search.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach((rec, index) => {
+                const tr = document.createElement('tr');
+                tr.className = "hover:bg-slate-50 transition";
+                let nameTitle = rec.type === 'Conference Event' ? rec.confName : rec.guestName;
+                let contactInfo = rec.type === 'Conference Event' ? rec.phone : rec.guestPhone;
+                let detailInfo = rec.type === 'Conference Event' ? `${rec.peopleCount} Attendees (Food: ${rec.foodDetails})` : `Room ${rec.roomNumber} (${rec.nights} Nights)`;
+                let dateInfo = rec.type === 'Conference Event' ? rec.date : `${rec.checkInDate} to ${rec.checkOutDate}`;
+
+                tr.innerHTML = `
+                    <td class="p-4 font-semibold text-slate-500">${index + 1}</td>
+                    <td class="p-4 font-mono font-semibold text-blue-700">${rec.code}</td>
+                    <td class="p-4"><span class="px-2 py-0.5 rounded text-[10px] font-semibold ${rec.type === 'Conference Event' ? 'bg-indigo-100 text-indigo-800' : 'bg-emerald-100 text-emerald-800'}">${rec.type}</span></td>
+                    <td class="p-4 font-semibold text-slate-800">${nameTitle}</td>
+                    <td class="p-4 text-slate-600">${contactInfo}</td>
+                    <td class="p-4 text-xs text-slate-600">${detailInfo}</td>
+                    <td class="p-4 text-slate-600">${dateInfo}</td>
+                    <td class="p-4 text-center">
+                        <button onclick='openReceiptModalById(${rec.id})' class="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-semibold transition border border-blue-200">
+                            <i class="fa-solid fa-file-excel"></i>
+                            <span>View Sheet</span>
+                        </button>
+                    </td>
+                    <td class="p-4 text-right">
+                        <button onclick="deleteHistoryItem(${rec.id})" class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold px-2.5 py-1 rounded transition border border-rose-200" title="Delete History Item">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function deleteHistoryItem(id) {
+            if (confirm("Are you sure you want to delete this specific history record?")) {
+                guestHistory = guestHistory.filter(h => h.id !== id);
+                saveToLocalStorage();
+                renderHistoryTable();
+                showHotelToast("History item deleted.");
+            }
+        }
+
+        function openReceiptModal(rec) {
+            document.getElementById('r-code').innerText = rec.code;
+            document.getElementById('r-today').innerText = formatDateToDDMMYYYY(new Date());
+
+            const itemsBody = document.getElementById('r-items-body');
+            itemsBody.innerHTML = '';
+
+            if(rec.type === 'Conference Event') {
+                document.getElementById('r-type-badge').innerText = 'CONFERENCE & EVENT RECEIPT';
+                document.getElementById('r-section-title').innerText = 'CONFERENCE & ORGANIZER INFORMATION';
+                
+                document.getElementById('r-lbl-1').innerText = 'Event Name:';
+                document.getElementById('r-val-1').innerText = rec.confName;
+                document.getElementById('r-lbl-2').innerText = 'Attendees Count:';
+                document.getElementById('r-val-2').innerText = `${rec.peopleCount} People`;
+
+                document.getElementById('r-lbl-3').innerText = 'Organizer Name:';
+                document.getElementById('r-val-3').innerText = rec.organizer;
+                document.getElementById('r-lbl-4').innerText = 'Event Date:';
+                document.getElementById('r-val-4').innerText = rec.date;
+
+                document.getElementById('r-lbl-5').innerText = 'Phone Number:';
+                document.getElementById('r-val-5').innerText = rec.phone;
+                document.getElementById('r-lbl-6').innerText = 'Catering Details:';
+                document.getElementById('r-val-6').innerText = rec.foodDetails;
+
+                let rowCount = 1;
+                let hallRow = document.createElement('tr');
+                hallRow.innerHTML = `
+                    <td class="border border-slate-300 p-1.5 font-semibold">${rowCount}</td>
+                    <td class="border border-slate-300 p-1.5">${rec.date}</td>
+                    <td class="border border-slate-300 p-1.5 text-left">Conference Hall Rental</td>
+                    <td class="border border-slate-300 p-1.5">Hall Rent</td>
+                    <td class="border border-slate-300 p-1.5">1 Event</td>
+                    <td class="border border-slate-300 p-1.5">৳${rec.hallPrice.toLocaleString()}.00</td>
+                    <td class="border border-slate-300 p-1.5">৳${rec.hallPrice.toLocaleString()}.00</td>
+                `;
+                itemsBody.appendChild(hallRow);
+
+                rowCount++;
+                let foodRow = document.createElement('tr');
+                foodRow.innerHTML = `
+                    <td class="border border-slate-300 p-1.5 font-semibold">${rowCount}</td>
+                    <td class="border border-slate-300 p-1.5">${rec.date}</td>
+                    <td class="border border-slate-300 p-1.5 text-left">Catering & Food Service (${rec.foodDetails})</td>
+                    <td class="border border-slate-300 p-1.5">Food Service</td>
+                    <td class="border border-slate-300 p-1.5">${rec.peopleCount} Persons</td>
+                    <td class="border border-slate-300 p-1.5">৳${rec.foodRate.toLocaleString()}.00</td>
+                    <td class="border border-slate-300 p-1.5">৳${rec.foodTotal.toLocaleString()}.00</td>
+                `;
+                itemsBody.appendChild(foodRow);
+
+                let totalAmount = rec.hallPrice + rec.foodTotal;
+                document.getElementById('r-subtotal').innerText = '৳' + totalAmount.toLocaleString() + '.00';
+                document.getElementById('r-net-total').innerText = '৳' + totalAmount.toLocaleString() + '.00';
+
+            } else {
+                document.getElementById('r-type-badge').innerText = 'HOTEL RECEIPT';
+                document.getElementById('r-section-title').innerText = 'GUEST INFORMATION';
+
+                document.getElementById('r-lbl-1').innerText = 'Guest Name:';
+                document.getElementById('r-val-1').innerText = rec.guestName;
+                document.getElementById('r-lbl-2').innerText = 'Room Number:';
+                document.getElementById('r-val-2').innerText = `Room ${rec.roomNumber} (${rec.roomType})`;
+
+                document.getElementById('r-lbl-3').innerText = 'Address / From:';
+                document.getElementById('r-val-3').innerText = rec.guestAddress;
+                document.getElementById('r-lbl-4').innerText = 'Check-In Date:';
+                document.getElementById('r-val-4').innerText = rec.checkInDate;
+
+                document.getElementById('r-lbl-5').innerText = 'Phone Number:';
+                document.getElementById('r-val-5').innerText = rec.guestPhone;
+                document.getElementById('r-lbl-6').innerText = 'Check-Out Date:';
+                document.getElementById('r-val-6').innerText = rec.checkOutDate;
+
+                let stayNights = rec.nights || 1;
+                let roomTotalAmount = rec.roomPrice * stayNights;
+                let totalAmount = roomTotalAmount;
+                let rowCount = 1;
+
+                let roomRow = document.createElement('tr');
+                roomRow.innerHTML = `
+                    <td class="border border-slate-300 p-1.5 font-semibold">${rowCount}</td>
+                    <td class="border border-slate-300 p-1.5">${rec.checkInDate}</td>
+                    <td class="border border-slate-300 p-1.5 text-left">Room Accommodation (${rec.roomType})</td>
+                    <td class="border border-slate-300 p-1.5">Room Fee</td>
+                    <td class="border border-slate-300 p-1.5">${stayNights} Nights</td>
+                    <td class="border border-slate-300 p-1.5">৳${rec.roomPrice.toLocaleString()}.00</td>
+                    <td class="border border-slate-300 p-1.5">৳${roomTotalAmount.toLocaleString()}.00</td>
+                `;
+                itemsBody.appendChild(roomRow);
+
+                if (rec.additionalCharges) {
+                    rec.additionalCharges.forEach(charge => {
+                        rowCount++;
+                        totalAmount += charge.price;
+                        let unitRateDisplay = `৳${charge.price.toLocaleString()}.00`;
+                        if (charge.formula && charge.formula !== String(charge.price)) {
+                            unitRateDisplay = `৳${charge.price.toLocaleString()}(${charge.formula})`;
+                        }
+
+                        let chargeRow = document.createElement('tr');
+                        chargeRow.innerHTML = `
+                            <td class="border border-slate-300 p-1.5 font-semibold">${rowCount}</td>
+                            <td class="border border-slate-300 p-1.5">${charge.date}</td>
+                            <td class="border border-slate-300 p-1.5 text-left">${charge.description}</td>
+                            <td class="border border-slate-300 p-1.5">${charge.category}</td>
+                            <td class="border border-slate-300 p-1.5">${charge.qty}</td>
+                            <td class="border border-slate-300 p-1.5">${unitRateDisplay}</td>
+                            <td class="border border-slate-300 p-1.5">৳${charge.price.toLocaleString()}.00</td>
+                        `;
+                        itemsBody.appendChild(chargeRow);
+                    });
+                }
+
+                document.getElementById('r-subtotal').innerText = '৳' + totalAmount.toLocaleString() + '.00';
+                document.getElementById('r-net-total').innerText = '৳' + totalAmount.toLocaleString() + '.00';
+            }
+
+            document.getElementById('printModal').classList.remove('hidden');
+            document.getElementById('printModal').classList.add('flex');
+        }
+
+        function closePrintModal() {
+            document.getElementById('printModal').classList.remove('flex');
+            document.getElementById('printModal').classList.add('hidden');
+        }
+
+        function checkoutRecord(recordId, roomNum) {
+            const index = records.findIndex(r => r.id === recordId);
+            if(index !== -1) {
+                const completedStay = records[index];
+                guestHistory.unshift(completedStay);
+                records.splice(index, 1);
+                
+                const room = rooms.find(r => r.number === roomNum);
+                if(room) room.status = 'Available';
+                
+                saveToLocalStorage();
+                renderRecordsTable();
+            }
+        }
+
+        function completeConference(confId) {
+            const index = conferences.findIndex(c => c.id === confId);
+            if(index !== -1) {
+                const completedConf = conferences[index];
+                guestHistory.unshift(completedConf);
+                conferences.splice(index, 1);
+                
+                saveToLocalStorage();
+                renderConferencesTable();
+            }
+        }
+
+        function clearHistory() {
+            if(confirm('Are you sure you want to clear the entire guest and event history archive?')) {
+                guestHistory = [];
+                saveToLocalStorage();
+                renderHistoryTable();
+            }
+        }
+
+        renderDashboard();
+    </script>
+</body>
+</html>
